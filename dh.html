@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJ Planning Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .control-group select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .priority-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+            box-shadow: 0 2px 5px rgba(245, 87, 108, 0.4);
+        }
+
+        .stats-box {
+            background: #fff3bf;
+            border-left: 4px solid #fab005;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .stats-box strong {
+            color: #fab005;
+        }
+
+        .dj-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .dj-stat {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dj-stat.low-count {
+            border-color: #ff6b6b;
+            background: #ffe0e0;
+        }
+
+        .dj-stat.good-count {
+            border-color: #51cf66;
+            background: #e0ffe0;
+        }
+
+        .stat-name {
+            font-weight: bold;
+        }
+
+        .stat-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .dj-stat.low-count .stat-count {
+            background: #ff6b6b;
+        }
+
+        .dj-stat.good-count .stat-count {
+            background: #51cf66;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dj-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .dj-section.priority {
+            border-left: 5px solid #f5576c;
+            background: linear-gradient(to right, #fff5f7 0%, #f9f9f9 100%);
+        }
+
+        .dj-name {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .dj-section.priority .dj-name {
+            color: #f5576c;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .date-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .date-checkbox:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .date-checkbox.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .dj-section.priority .date-checkbox.selected {
+            background: #f5576c;
+            border-color: #f5576c;
+        }
+
+        .date-checkbox input {
+            margin-right: 8px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .generate-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 15px 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:hover {
+            background: #764ba2;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .planning-view {
+            margin-top: 30px;
+        }
+
+        .planning-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .planning-table th,
+        .planning-table td {
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .planning-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .planning-table tr:hover {
+            background: #f0f0f0;
+        }
+
+        .conflict {
+            background: #ff6b6b !important;
+            color: white;
+            cursor: pointer;
+        }
+
+        .conflict-options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .conflict-option {
+            padding: 10px;
+            background: white;
+            color: #333;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .conflict-option:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .conflict-option.priority-option {
+            border: 2px solid #f5576c;
+            font-weight: bold;
+        }
+
+        .conflict-option.priority-option:hover {
+            background: #f5576c;
+        }
+
+        .conflict-option.needs-dates {
+            border: 3px solid #ff6b6b;
+            background: #ffe0e0;
+        }
+
+        .conflict-option.needs-dates:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .conflict-option.current-dj {
+            border: 3px solid #51cf66;
+            background: #e0ffe0;
+            font-weight: bold;
+        }
+
+        .conflict-option.current-dj:hover {
+            background: #51cf66;
+        }
+
+        .date-count-badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .conflict-option.needs-dates .date-count-badge {
+            background: #ff6b6b;
+        }
+
+        .conflict-option.priority-option .date-count-badge {
+            background: #f5576c;
+        }
+
+        .conflict-option.current-dj .date-count-badge {
+            background: #51cf66;
+        }
+
+        .assigned {
+            background: #51cf66 !important;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .assigned:hover {
+            background: #40bf60 !important;
+        }
+
+        .assigned::after {
+            content: '✏️ Cliquer pour modifier';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .assigned:hover::after {
+            opacity: 1;
+        }
+
+        .assigned.priority-assigned {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+        }
+
+        .assigned.priority-assigned:hover {
+            background: linear-gradient(135deg, #e082ea 0%, #e4465b 100%) !important;
+        }
+
+        .day-jeu { background: #ffd43b; }
+        .day-ven { background: #74c0fc; }
+        .day-sam { background: #ff6b6b; }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .info-box {
+            background: #e7f5ff;
+            border-left: 4px solid #339af0;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .info-box strong {
+            color: #339af0;
+        }
+
+        .modify-btn {
+            background: #fab005;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .modify-btn:hover {
+            background: #f59f00;
+            transform: scale(1.05);
+        }
+
+        .remove-option {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            color: white;
+            font-weight: bold;
+        }
+
+        .remove-option:hover {
+            background: #ff5252 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎧 DJ Planning Manager</h1>
+        <p class="subtitle">Gère les disponibilités de tes DJs et génère ton planning automatiquement</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="monthSelect">📅 Sélectionne le mois :</label>
+                <select id="monthSelect"></select>
+            </div>
+
+            <div class="control-group">
+                <label for="prioritySelect">⭐ DJ Prioritaire :</label>
+                <select id="prioritySelect"></select>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ Système intelligent :</strong> Le programme garantit au minimum 2 dates par DJ. En cas de conflit, priorité aux DJs avec moins de dates. Le DJ prioritaire est favorisé à nombre de dates égal. <strong>Clique sur une date assignée pour la modifier !</strong>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dispos')">📅 Saisie des Disponibilités</button>
+            <button class="tab" onclick="showTab('planning')">📋 Planning Généré</button>
+        </div>
+
+        <div id="dispos" class="tab-content active">
+            <div id="djList"></div>
+            <button class="generate-btn" onclick="generatePlanning()">🚀 Générer le Planning</button>
+        </div>
+
+        <div id="planning" class="tab-content">
+            <div class="stats-box">
+                <strong>📊 Statistiques des assignations :</strong>
+                <div class="dj-stats" id="djStats"></div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color day-jeu"></div>
+                    <span>Jeudi</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color day-ven"></div>
+                    <span>Vendredi</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color day-sam"></div>
+                    <span>Samedi</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#ff6b6b"></div>
+                    <span>Conflit (cliquer pour choisir)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#51cf66"></div>
+                    <span>DJ assigné (cliquer pour modifier)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"></div>
+                    <span>DJ prioritaire assigné</span>
+                </div>
+            </div>
+            <div class="planning-view">
+                <table class="planning-table" id="planningTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Jour</th>
+                            <th>DJ Assigné</th>
+                        </tr>
+                    </thead>
+                    <tbody id="planningBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Liste de tes DJs (tu peux les modifier ici)
+        const DJS = [
+            "TBH ONE",
+            "KATCHY",
+            "POY",
+            "DJB JULIEN",
+            "WATTIOX",
+            "LUCAS MARIA",
+            "SKORPIO"
+        ];
+
+        let availabilities = {};
+        let planning = {};
+        let currentMonth = "";
+        let priorityDJ = DJS[0];
+        let djAssignmentCount = {};
+
+        // Générer les options de mois (2025-2030)
+        function generateMonthOptions() {
+            const select = document.getElementById('monthSelect');
+            const months = [
+                'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+            ];
+
+            for (let year = 2025; year <= 2030; year++) {
+                for (let month = 1; month <= 12; month++) {
+                    const option = document.createElement('option');
+                    const monthStr = month.toString().padStart(2, '0');
+                    option.value = `${year}-${monthStr}`;
+                    option.textContent = `${months[month - 1]} ${year}`;
+                    select.appendChild(option);
+                }
+            }
+
+            // Sélectionner le mois actuel par défaut
+            const now = new Date();
+            const currentValue = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}`;
+            select.value = currentValue;
+            currentMonth = currentValue;
+        }
+
+        // Générer les options de DJ prioritaire
+        function generatePriorityOptions() {
+            const select = document.getElementById('prioritySelect');
+            DJS.forEach((dj, index) => {
+                const option = document.createElement('option');
+                option.value = dj;
+                option.textContent = dj;
+                if (index === 0) option.selected = true;
+                select.appendChild(option);
+            });
+        }
+
+        // Initialisation
+        function init() {
+            currentMonth = document.getElementById('monthSelect').value;
+            priorityDJ = document.getElementById('prioritySelect').value;
+            availabilities = {};
+            planning = {};
+            djAssignmentCount = {};
+            DJS.forEach(dj => djAssignmentCount[dj] = 0);
+            renderDJList();
+        }
+
+        // Afficher la liste des DJs avec calendrier
+        function renderDJList() {
+            const djListDiv = document.getElementById('djList');
+            djListDiv.innerHTML = '';
+
+            DJS.forEach(dj => {
+                const djSection = document.createElement('div');
+                djSection.className = 'dj-section';
+                if (dj === priorityDJ) {
+                    djSection.classList.add('priority');
+                }
+
+                const djNameDiv = document.createElement('div');
+                djNameDiv.className = 'dj-name';
+                djNameDiv.innerHTML = dj;
+
+                if (dj === priorityDJ) {
+                    djNameDiv.innerHTML += '<span class="priority-badge">⭐ PRIORITAIRE</span>';
+                }
+
+                djSection.appendChild(djNameDiv);
+
+                const calendarGrid = document.createElement('div');
+                calendarGrid.className = 'calendar-grid';
+
+                const dates = getThurFriSatDates(currentMonth);
+                dates.forEach(dateInfo => {
+                    const checkbox = document.createElement('label');
+                    checkbox.className = 'date-checkbox';
+
+                    const input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.dataset.dj = dj;
+                    input.dataset.date = dateInfo.date;
+                    input.onchange = (e) => toggleAvailability(dj, dateInfo.date, e.target.checked);
+
+                    const label = document.createElement('span');
+                    label.textContent = `${dateInfo.day} ${dateInfo.dateNum}`;
+
+                    checkbox.appendChild(input);
+                    checkbox.appendChild(label);
+                    calendarGrid.appendChild(checkbox);
+                });
+
+                djSection.appendChild(calendarGrid);
+                djListDiv.appendChild(djSection);
+            });
+        }
+
+        // Obtenir tous les jeudi/vendredi/samedi du mois
+        function getThurFriSatDates(monthStr) {
+            const [year, month] = monthStr.split('-').map(Number);
+            const dates = [];
+            const daysInMonth = new Date(year, month, 0).getDate();
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month - 1, day);
+                const dayOfWeek = date.getDay();
+                
+                if (dayOfWeek === 4 || dayOfWeek === 5 || dayOfWeek === 6) {
+                    const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const dayNum = String(date.getDate()).padStart(2, '0');
+                    
+                    dates.push({
+                        date: `${year}-${month}-${dayNum}`,
+                        day: dayNames[dayOfWeek],
+                        dateNum: date.getDate()
+                    });
+                }
+            }
+            return dates;
+        }
+
+        // Toggle disponibilité
+        function toggleAvailability(dj, date, isChecked) {
+            if (!availabilities[dj]) {
+                availabilities[dj] = [];
+            }
+
+            if (isChecked) {
+                if (!availabilities[dj].includes(date)) {
+                    availabilities[dj].push(date);
+                }
+            } else {
+                availabilities[dj] = availabilities[dj].filter(d => d !== date);
+            }
+
+            const checkbox = document.querySelector(`input[data-dj="${dj}"][data-date="${date}"]`).parentElement;
+            if (isChecked) {
+                checkbox.classList.add('selected');
+            } else {
+                checkbox.classList.remove('selected');
+            }
+        }
+
+        // Générer le planning avec priorisation intelligente
+        function generatePlanning() {
+            planning = {};
+            djAssignmentCount = {};
+            DJS.forEach(dj => djAssignmentCount[dj] = 0);
+
+            const dates = getThurFriSatDates(currentMonth);
+
+            dates.forEach(dateInfo => {
+                const availableDJs = [];
+                DJS.forEach(dj => {
+                    if (availabilities[dj] && availabilities[dj].includes(dateInfo.date)) {
+                        availableDJs.push(dj);
+                    }
+                });
+
+                let assignedDJ = null;
+
+                if (availableDJs.length === 1) {
+                    assignedDJ = availableDJs[0];
+                    djAssignmentCount[assignedDJ]++;
+                } else if (availableDJs.length > 1) {
+                    const minCount = Math.min(...availableDJs.map(dj => djAssignmentCount[dj]));
+                    const djsWithMinCount = availableDJs.filter(dj => djAssignmentCount[dj] === minCount);
+
+                    if (djsWithMinCount.includes(priorityDJ)) {
+                        assignedDJ = priorityDJ;
+                        djAssignmentCount[assignedDJ]++;
+                    } else if (djsWithMinCount.length === 1) {
+                        assignedDJ = djsWithMinCount[0];
+                        djAssignmentCount[assignedDJ]++;
+                    }
+                }
+
+                planning[dateInfo.date] = {
+                    day: dateInfo.day,
+                    dateNum: dateInfo.dateNum,
+                    availableDJs: availableDJs,
+                    assignedDJ: assignedDJ
+                };
+            });
+
+            renderPlanning();
+            renderStats();
+            showTabDirect('planning');
+        }
+
+        // Afficher les statistiques
+        function renderStats() {
+            const statsDiv = document.getElementById('djStats');
+            statsDiv.innerHTML = '';
+
+            DJS.forEach(dj => {
+                const statDiv = document.createElement('div');
+                statDiv.className = 'dj-stat';
+
+                const count = djAssignmentCount[dj] || 0;
+                if (count < 2) {
+                    statDiv.classList.add('low-count');
+                } else {
+                    statDiv.classList.add('good-count');
+                }
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'stat-name';
+                nameSpan.textContent = dj;
+                if (dj === priorityDJ) {
+                    nameSpan.textContent += ' ⭐';
+                }
+
+                const countSpan = document.createElement('span');
+                countSpan.className = 'stat-count';
+                countSpan.textContent = `${count} date${count > 1 ? 's' : ''}`;
+
+                statDiv.appendChild(nameSpan);
+                statDiv.appendChild(countSpan);
+                statsDiv.appendChild(statDiv);
+            });
+        }
+
+        // Afficher le planning
+        function renderPlanning() {
+            const tbody = document.getElementById('planningBody');
+            tbody.innerHTML = '';
+
+            const sortedDates = Object.keys(planning).sort();
+
+            sortedDates.forEach(date => {
+                const info = planning[date];
+                const row = document.createElement('tr');
+
+                const dateCell = document.createElement('td');
+                const [year, month, day] = date.split('-');
+                dateCell.textContent = `${day}/${month}/${year}`;
+
+                const dayCell = document.createElement('td');
+                dayCell.textContent = info.day;
+                dayCell.className = `day-${info.day.toLowerCase()}`;
+
+                const djCell = document.createElement('td');
+
+                if (info.availableDJs.length === 0) {
+                    djCell.textContent = '⚠️ Aucun DJ disponible';
+                    djCell.style.background = '#ffd43b';
+                } else if (info.assignedDJ) {
+                    djCell.textContent = info.assignedDJ;
+                    djCell.className = 'assigned';
+                    if (info.assignedDJ === priorityDJ) {
+                        djCell.classList.add('priority-assigned');
+                        djCell.textContent += ' ⭐';
+                    }
+                    // 🆕 Rendre la cellule cliquable pour modification
+                    djCell.onclick = () => showModifyResolver(date);
+                } else if (info.availableDJs.length > 1) {
+                    djCell.className = 'conflict';
+                    djCell.innerHTML = `<strong>⚠️ CONFLIT (${info.availableDJs.length} DJs)</strong><br>Cliquer pour choisir`;
+                    djCell.onclick = () => showConflictResolver(date);
+                }
+
+                row.appendChild(dateCell);
+                row.appendChild(dayCell);
+                row.appendChild(djCell);
+                tbody.appendChild(row);
+            });
+        }
+
+        // 🆕 Résoudre/modifier une assignation existante
+        function showModifyResolver(date) {
+            const info = planning[date];
+            const djCell = event.target.closest('td');
+            const currentDJ = info.assignedDJ;
+
+            djCell.innerHTML = '<div class="conflict-options"></div>';
+            const optionsDiv = djCell.querySelector('.conflict-options');
+
+            // Trier les DJs disponibles
+            const sortedDJs = [...info.availableDJs].sort((a, b) => {
+                const countA = djAssignmentCount[a] || 0;
+                const countB = djAssignmentCount[b] || 0;
+                if (countA !== countB) return countA - countB;
+                if (a === priorityDJ) return -1;
+                if (b === priorityDJ) return 1;
+                return 0;
+            });
+
+            // Option pour retirer l'assignation
+            const removeOption = document.createElement('div');
+            removeOption.className = 'conflict-option remove-option';
+            removeOption.innerHTML = `
+                <span>❌ Retirer l'assignation</span>
+            `;
+            removeOption.onclick = () => removeDJAssignment(date);
+            optionsDiv.appendChild(removeOption);
+
+            // Options pour changer de DJ
+            sortedDJs.forEach(dj => {
+                const option = document.createElement('div');
+                option.className = 'conflict-option';
+
+                const count = djAssignmentCount[dj] || 0;
+
+                // Marquer le DJ actuellement assigné
+                if (dj === currentDJ) {
+                    option.classList.add('current-dj');
+                }
+
+                if (count < 2 && dj !== currentDJ) {
+                    option.classList.add('needs-dates');
+                }
+
+                if (dj === priorityDJ) {
+                    option.classList.add('priority-option');
+                }
+
+                const djName = document.createElement('span');
+                djName.textContent = dj + (dj === priorityDJ ? ' ⭐' : '') + (dj === currentDJ ? ' (actuel)' : '');
+
+                const badge = document.createElement('span');
+                badge.className = 'date-count-badge';
+                badge.textContent = `${count} date${count > 1 ? 's' : ''}`;
+
+                option.appendChild(djName);
+                option.appendChild(badge);
+                option.onclick = () => assignDJ(date, dj);
+                optionsDiv.appendChild(option);
+            });
+        }
+
+        // 🆕 Retirer l'assignation d'un DJ
+        function removeDJAssignment(date) {
+            if (planning[date].assignedDJ) {
+                djAssignmentCount[planning[date].assignedDJ]--;
+                planning[date].assignedDJ = null;
+            }
+
+            renderPlanning();
+            renderStats();
+        }
+
+        // Résoudre un conflit
+        function showConflictResolver(date) {
+            const info = planning[date];
+            const djCell = event.target.closest('td');
+
+            djCell.innerHTML = '<div class="conflict-options"></div>';
+            const optionsDiv = djCell.querySelector('.conflict-options');
+
+            const sortedDJs = [...info.availableDJs].sort((a, b) => {
+                const countA = djAssignmentCount[a] || 0;
+                const countB = djAssignmentCount[b] || 0;
+                if (countA !== countB) return countA - countB;
+                if (a === priorityDJ) return -1;
+                if (b === priorityDJ) return 1;
+                return 0;
+            });
+
+            sortedDJs.forEach(dj => {
+                const option = document.createElement('div');
+                option.className = 'conflict-option';
+
+                const count = djAssignmentCount[dj] || 0;
+
+                if (count < 2) {
+                    option.classList.add('needs-dates');
+                }
+
+                if (dj === priorityDJ) {
+                    option.classList.add('priority-option');
+                }
+
+                const djName = document.createElement('span');
+                djName.textContent = dj + (dj === priorityDJ ? ' ⭐' : '');
+
+                const badge = document.createElement('span');
+                badge.className = 'date-count-badge';
+                badge.textContent = `${count} date${count > 1 ? 's' : ''}`;
+
+                option.appendChild(djName);
+                option.appendChild(badge);
+                option.onclick = () => assignDJ(date, dj);
+                optionsDiv.appendChild(option);
+            });
+        }
+
+        // Assigner un DJ
+        function assignDJ(date, dj) {
+            if (planning[date].assignedDJ) {
+                djAssignmentCount[planning[date].assignedDJ]--;
+            }
+
+            planning[date].assignedDJ = dj;
+            djAssignmentCount[dj]++;
+
+            renderPlanning();
+            renderStats();
+        }
+
+        // Changer d'onglet
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showTabDirect(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Changement de mois
+        document.getElementById('monthSelect').addEventListener('change', (e) => {
+            currentMonth = e.target.value;
+            init();
+        });
+
+        // Changement de DJ prioritaire
+        document.getElementById('prioritySelect').addEventListener('change', (e) => {
+            priorityDJ = e.target.value;
+            renderDJList();
+        });
+
+        // Initialisation
+        generateMonthOptions();
+        generatePriorityOptions();
+        init();
+    </script>
+</body>
+</html>

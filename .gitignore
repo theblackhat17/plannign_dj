@@ -1,0 +1,26 @@
+# PHP
+api/config.php
+*.log
+
+# Databases
+*.sql.backup
+*.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (si tu ajoutes des outils plus tard)
+node_modules/
+package-lock.json
+
+# Environnement
+.env
+.env.local
